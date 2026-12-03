@@ -30,6 +30,24 @@
             <input type="hidden" name="pickup_lng" x-ref="pickupLng">
             <input type="hidden" name="dropoff_lat" x-ref="dropoffLat">
             <input type="hidden" name="dropoff_lng" x-ref="dropoffLng">
+            <input type="hidden" name="service_type" :value="serviceType">
+            <input type="hidden" name="vehicle_type" :value="vehicleType">
+            <div>
+                <p class="text-sm font-medium">{{ __('Service type') }}</p>
+                <div class="mt-2 grid grid-cols-2 gap-3">
+                    @foreach (\App\Enums\ServiceType::cases() as $service)
+                        <button type="button" @click="setService('{{ $service->value }}')" :class="serviceType === '{{ $service->value }}' ? 'border-emerald-700 bg-emerald-50 text-emerald-900' : 'border-stone-300 text-stone-700'" class="min-h-12 rounded-xl border px-3 text-sm font-semibold">{{ __($service->label()) }}</button>
+                    @endforeach
+                </div>
+            </div>
+            <div>
+                <p class="text-sm font-medium">{{ __('Vehicle type') }}</p>
+                <div class="mt-2 grid grid-cols-3 gap-3">
+                    @foreach (\App\Enums\VehicleType::cases() as $vehicle)
+                        <button type="button" x-show="vehicleOptions.includes('{{ $vehicle->value }}')" @click="setVehicle('{{ $vehicle->value }}')" :class="vehicleType === '{{ $vehicle->value }}' ? 'border-emerald-700 bg-emerald-50 text-emerald-900' : 'border-stone-300 text-stone-700'" class="min-h-12 rounded-xl border px-3 text-sm font-semibold">{{ __($vehicle->label()) }}</button>
+                    @endforeach
+                </div>
+            </div>
             <label class="block text-sm font-medium">{{ __('Pickup address') }}
                 <input name="pickup_address" required maxlength="255" value="{{ old('pickup_address') }}" x-ref="pickupAddress" class="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4" placeholder="{{ __('Choose pickup on map') }}">
             </label>

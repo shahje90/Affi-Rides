@@ -8,8 +8,9 @@
             <p class="text-sm text-emerald-100">{{ __('KYC application') }} #{{ $profile->id }}</p>
             <h1 class="mt-1 text-2xl font-bold">{{ $profile->user->name }}</h1>
             <p class="mt-2 text-sm">{{ $profile->user->phone }} · {{ $profile->bike_number }}</p>
-            <p class="mt-1 text-sm">{{ $profile->bike_model }}</p>
+            <p class="mt-1 text-sm">{{ $profile->bike_model }} · {{ __(ucfirst($profile->vehicle_type->value)) }}</p>
             <p class="mt-2 text-sm">{{ __('CNIC') }}: {{ $profile->cnic_number }}</p>
+            <p class="mt-2 text-sm">{{ __('Driving License Number') }}: {{ $profile->driving_license_number ?? '—' }}</p>
             <p class="mt-2 text-sm">{{ __('KYC status') }}: {{ __(ucfirst($profile->kyc_status->value)) }}</p>
         </div>
 

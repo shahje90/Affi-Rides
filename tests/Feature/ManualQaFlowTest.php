@@ -38,6 +38,7 @@ class ManualQaFlowTest extends TestCase
             'password' => 'secure-pass-123',
             'password_confirmation' => 'secure-pass-123',
             'cnic_number' => '3520212345671',
+            'driving_license_number' => 'LHR-123456',
             'bike_number' => 'ATK-QA-1',
             'bike_model' => 'Honda CD 70',
             'cnic_front_image' => UploadedFile::fake()->create('front.jpg', 100, 'image/jpeg'),

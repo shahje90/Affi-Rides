@@ -10,6 +10,7 @@
             <p class="mt-1 text-sm">{{ __(ucwords(str_replace('_', ' ', $user->role->value))) }} · {{ __(ucfirst($user->status->value)) }}</p>
             @if ($user->riderProfile)
                 <p class="mt-2 text-sm">{{ $user->riderProfile->bike_model }} · {{ $user->riderProfile->bike_number }}</p>
+                <p class="mt-1 text-sm">{{ __('Driving License Number') }}: {{ $user->riderProfile->driving_license_number ?? '—' }}</p>
                 <p class="mt-1 text-sm">{{ __('KYC') }}: {{ $user->riderProfile->kyc_status->value }} · PKR {{ $user->riderProfile->wallet_balance }}</p>
             @endif
         </div>

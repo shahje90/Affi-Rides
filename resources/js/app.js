@@ -1,5 +1,24 @@
 import Alpine from 'alpinejs';
 import L from 'leaflet';
+import markerIcon from 'leaflet/dist/images/marker-icon.png';
+import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
+import markerShadow from 'leaflet/dist/images/marker-shadow.png';
+
+// Vite rewrites asset URLs, so Leaflet cannot auto-detect its default icon paths.
+L.Icon.Default.prototype.options.imagePath = '';
+L.Icon.Default.mergeOptions({
+    iconUrl: markerIcon,
+    iconRetinaUrl: markerIcon2x,
+    shadowUrl: markerShadow,
+});
+
+const bikeIcon = L.divIcon({
+    className: 'bike-marker',
+    html: '<span style="font-size:28px;line-height:1">🛵</span>',
+    iconSize: [32, 32],
+    iconAnchor: [16, 16],
+    popupAnchor: [0, -16],
+});
 
 window.Alpine = Alpine;
 window.L = L;
@@ -204,7 +223,25 @@ window.passengerMap = (config) => ({
     message: config.messages.select,
     locationMessage: '',
     estimateTimer: null,
+    serviceType: 'ride',
+    vehicleType: 'bike',
 
+    get vehicleOptions() {
+        return this.serviceType === 'parcel' ? ['bike', 'rickshaw'] : ['bike', 'rickshaw', 'car'];
+    },
+
+    setService(service) {
+        this.serviceType = service;
+        if (!this.vehicleOptions.includes(this.vehicleType)) {
+            this.vehicleType = 'bike';
+        }
+        this.estimateFare();
+    },
+
+    setVehicle(vehicle) {
+        this.vehicleType = vehicle;
+        this.estimateFare();
+    },
     get canBook() {
         return Boolean(this.pickup && this.dropoff && this.fare);
     },
@@ -312,6 +349,8 @@ window.passengerMap = (config) => ({
                         pickup_lng: this.pickup.lng,
                         dropoff_lat: this.dropoff.lat,
                         dropoff_lng: this.dropoff.lng,
+                        service_type: this.serviceType,
+                        vehicle_type: this.vehicleType,
                     }),
                 });
 
@@ -397,7 +436,7 @@ window.rideTracking = (config) => ({
         if (this.riderMarker) {
             this.riderMarker.setLatLng(point);
         } else {
-            this.riderMarker = L.marker(point).addTo(this.map);
+            this.riderMarker = L.marker(point, { icon: bikeIcon }).addTo(this.map);
         }
         this.map.setView(point, Math.max(this.map.getZoom(), 14));
     },
@@ -652,7 +691,7 @@ window.adminLiveMap = (config) => ({
         this.rideLayer.clearLayers();
 
         for (const rider of this.riders) {
-            L.marker([Number(rider.lat), Number(rider.lng)])
+            L.marker([Number(rider.lat), Number(rider.lng)], { icon: bikeIcon })
                 .bindPopup(this.popup(`Rider: ${rider.name}`, `${rider.phone} · ${rider.bike_number || ''}`))
                 .addTo(this.riderLayer);
         }

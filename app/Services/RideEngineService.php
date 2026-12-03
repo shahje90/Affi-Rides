@@ -12,6 +12,7 @@ use App\Models\Ride;
 use App\Models\RiderProfile;
 use App\Models\User;
 use App\Models\WalletTransaction;
+use App\Support\Pricing;
 use App\Support\Setting;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -31,6 +32,7 @@ class RideEngineService
         return RiderProfile::query()
             ->online()
             ->approved()
+            ->where('vehicle_type', $ride->vehicle_type->value)
             ->where('wallet_balance', '>=', (string) Setting::get('minimum_rider_wallet_limit', '100.00'))
             ->where('last_location_updated_at', '>=', now()->subMinutes(3))
             ->whereHas('user', function ($query): void {
@@ -85,13 +87,16 @@ class RideEngineService
 
         return Ride::query()
             ->where('status', RideStatus::Searching->value)
+            ->where('vehicle_type', $profile->vehicle_type->value)
             ->where('created_at', '>=', now()->subSeconds($timeout))
             ->whereRaw("{$distance} <= (0 + ?)", [...$bindings, $radius])
             ->latest()
             ->limit(10)
-            ->get(['id', 'pickup_address', 'dropoff_address', 'distance_km', 'estimated_fare', 'created_at'])
+            ->get(['id', 'service_type', 'vehicle_type', 'pickup_address', 'dropoff_address', 'distance_km', 'estimated_fare', 'created_at'])
             ->map(fn (Ride $ride): array => [
                 'id' => $ride->id,
+                'service_type' => $ride->service_type->value,
+                'vehicle_type' => $ride->vehicle_type->value,
                 'pickup_address' => $ride->pickup_address,
                 'dropoff_address' => $ride->dropoff_address,
                 'distance_km' => (string) $ride->distance_km,
@@ -249,6 +254,7 @@ class RideEngineService
             || BigDecimal::of((string) $profile->wallet_balance)->isLessThan($minimumWallet)
             || ! $hasRecentLocation
             || ! $isNear
+            || $profile->vehicle_type !== $ride->vehicle_type
             || $this->riderHasActiveRide($rider->id)
         ) {
             throw ValidationException::withMessages([
@@ -264,7 +270,7 @@ class RideEngineService
             ->lockForUpdate()
             ->firstOrFail();
         $fare = BigDecimal::of((string) $ride->estimated_fare);
-        $commissionRate = BigDecimal::of((string) Setting::get('commission_percentage', '15'));
+        $commissionRate = BigDecimal::of(Pricing::get($ride->service_type, $ride->vehicle_type, 'commission_percentage'));
         $commission = $fare
             ->multipliedBy($commissionRate)
             ->dividedBy('100', 2, RoundingMode::HalfUp)

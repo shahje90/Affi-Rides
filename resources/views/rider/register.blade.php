@@ -23,6 +23,16 @@
             <label class="block text-sm font-medium">{{ __('CNIC number (13 digits)') }}
                 <input name="cnic_number" inputmode="numeric" pattern="[0-9]{13}" maxlength="13" required value="{{ old('cnic_number') }}" class="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4">
             </label>
+            <label class="block text-sm font-medium">{{ __('Driving License Number') }}
+                <input name="driving_license_number" required minlength="5" maxlength="30" pattern="[A-Za-z0-9\-\/ ]+" value="{{ old('driving_license_number') }}" class="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4">
+            </label>
+            <label class="block text-sm font-medium">{{ __('Vehicle type') }}
+                <select name="vehicle_type" required class="mt-2 min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4">
+                    @foreach (\App\Enums\VehicleType::cases() as $vehicle)
+                        <option value="{{ $vehicle->value }}" @selected(old('vehicle_type', 'bike') === $vehicle->value)>{{ __($vehicle->label()) }}</option>
+                    @endforeach
+                </select>
+            </label>
             <label class="block text-sm font-medium">{{ __('Bike registration number') }}
                 <input name="bike_number" required value="{{ old('bike_number') }}" class="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4">
             </label>

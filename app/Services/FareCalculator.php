@@ -2,6 +2,9 @@
 
 namespace App\Services;
 
+use App\Enums\ServiceType;
+use App\Enums\VehicleType;
+use App\Support\Pricing;
 use App\Support\Setting;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -11,8 +14,14 @@ class FareCalculator
     /**
      * @return array{distance_km: string, estimated_fare: string}
      */
-    public function estimate(float $pickupLat, float $pickupLng, float $dropoffLat, float $dropoffLng): array
-    {
+    public function estimate(
+        float $pickupLat,
+        float $pickupLng,
+        float $dropoffLat,
+        float $dropoffLng,
+        ServiceType $service = ServiceType::Ride,
+        VehicleType $vehicle = VehicleType::Bike,
+    ): array {
         $roadFactor = (float) Setting::get('road_distance_factor', '1.3');
         $distanceKm = BigDecimal::of(number_format(
             $this->haversineKilometers($pickupLat, $pickupLng, $dropoffLat, $dropoffLng) * $roadFactor,
@@ -21,9 +30,9 @@ class FareCalculator
             '',
         ))->toScale(2, RoundingMode::HalfUp);
 
-        $fare = BigDecimal::of((string) Setting::get('base_fare', '60.00'))
-            ->plus($distanceKm->multipliedBy(BigDecimal::of((string) Setting::get('per_km_rate', '30.00'))));
-        $minimumFare = BigDecimal::of((string) Setting::get('minimum_fare', '80.00'));
+        $fare = BigDecimal::of(Pricing::get($service, $vehicle, 'base_fare'))
+            ->plus($distanceKm->multipliedBy(BigDecimal::of(Pricing::get($service, $vehicle, 'per_km_rate'))));
+        $minimumFare = BigDecimal::of(Pricing::get($service, $vehicle, 'minimum_fare'));
 
         if ($fare->isLessThan($minimumFare)) {
             $fare = $minimumFare;

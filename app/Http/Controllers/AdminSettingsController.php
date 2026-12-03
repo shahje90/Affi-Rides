@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateSettingsRequest;
 use App\Models\Setting as SettingModel;
+use App\Support\Pricing;
 use App\Support\Setting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -15,10 +16,6 @@ use RuntimeException;
 class AdminSettingsController extends Controller
 {
     private const KEYS = [
-        'base_fare',
-        'per_km_rate',
-        'minimum_fare',
-        'commission_percentage',
         'minimum_rider_wallet_limit',
         'search_radius_km',
         'road_distance_factor',
@@ -35,7 +32,19 @@ class AdminSettingsController extends Controller
 
     public function index(): View
     {
+        $pricing = [];
+        foreach (Pricing::combinations() as $combination) {
+            $pricing[] = [
+                'service' => $combination['service'],
+                'vehicle' => $combination['vehicle'],
+                'fields' => collect(Pricing::FIELDS)->mapWithKeys(fn (string $field): array => [
+                    Pricing::key($combination['service'], $combination['vehicle'], $field) => Pricing::get($combination['service'], $combination['vehicle'], $field),
+                ])->all(),
+            ];
+        }
+
         return view('admin.settings', [
+            'pricing' => $pricing,
             'settings' => collect(self::KEYS)->mapWithKeys(fn (string $key): array => [$key => Setting::get($key, '')]),
             'qrCodeUrl' => Setting::get('payment_qr_code_image')
                 ? Storage::disk('public')->url(Setting::get('payment_qr_code_image'))

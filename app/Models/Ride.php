@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Enums\RideStatus;
+use App\Enums\ServiceType;
+use App\Enums\VehicleType;
 use Database\Factories\RideFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,9 +15,16 @@ class Ride extends Model
     /** @use HasFactory<RideFactory> */
     use HasFactory;
 
+    protected $attributes = [
+        'service_type' => 'ride',
+        'vehicle_type' => 'bike',
+    ];
+
     protected $fillable = [
         'passenger_id',
         'rider_id',
+        'service_type',
+        'vehicle_type',
         'pickup_address',
         'pickup_lat',
         'pickup_lng',
@@ -38,6 +47,8 @@ class Ride extends Model
     protected function casts(): array
     {
         return [
+            'service_type' => ServiceType::class,
+            'vehicle_type' => VehicleType::class,
             'pickup_lat' => 'decimal:8',
             'pickup_lng' => 'decimal:8',
             'dropoff_lat' => 'decimal:8',

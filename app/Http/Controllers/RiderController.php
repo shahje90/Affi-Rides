@@ -46,7 +46,9 @@ class RiderController extends Controller
 
             $user->riderProfile()->create([
                 'cnic_number' => $request->validated('cnic_number'),
+                'driving_license_number' => $request->validated('driving_license_number'),
                 'bike_number' => $request->validated('bike_number'),
+                'vehicle_type' => $request->validated('vehicle_type'),
                 'bike_model' => $request->validated('bike_model'),
                 ...$files,
                 'kyc_status' => KycStatus::Pending,

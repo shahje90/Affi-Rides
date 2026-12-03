@@ -8,11 +8,18 @@
         <form method="POST" action="{{ route('admin.settings.update') }}" enctype="multipart/form-data" class="mt-5 space-y-4 rounded-2xl border border-stone-200 p-5">
             @csrf
             @method('PUT')
+            @foreach ($pricing as $group)
+                <fieldset class="space-y-3 rounded-xl border border-stone-200 p-4">
+                    <legend class="px-2 text-sm font-bold text-emerald-800">{{ __($group['service']->label()) }} · {{ __($group['vehicle']->label()) }}</legend>
+                    @foreach ($group['fields'] as $key => $value)
+                        @php($field = \Illuminate\Support\Str::of($key)->afterLast($group['service']->value.'_'.$group['vehicle']->value.'_')->toString())
+                        <label class="block text-sm font-medium">{{ __(['base_fare' => 'Base fare (PKR)', 'per_km_rate' => 'Per kilometre rate (PKR)', 'minimum_fare' => 'Minimum fare (PKR)', 'commission_percentage' => 'Commission percentage'][$field] ?? $field) }}
+                            <input name="{{ $key }}" type="number" step="0.01" required value="{{ old($key, $value) }}" class="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4">
+                        </label>
+                    @endforeach
+                </fieldset>
+            @endforeach
             @foreach ([
-                'base_fare' => ['Base fare (PKR)', '0.01'],
-                'per_km_rate' => ['Per kilometre rate (PKR)', '0.01'],
-                'minimum_fare' => ['Minimum fare (PKR)', '0.01'],
-                'commission_percentage' => ['Commission percentage', '0.01'],
                 'minimum_rider_wallet_limit' => ['Minimum rider wallet (PKR)', '0.01'],
                 'search_radius_km' => ['Search radius (km)', '0.01'],
                 'road_distance_factor' => ['Road distance factor', '0.01'],

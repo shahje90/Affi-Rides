@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Enums\RideStatus;
+use App\Enums\ServiceType;
+use App\Enums\VehicleType;
 use App\Models\Ride;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -41,10 +43,14 @@ class RideBookingService
                 (float) $data['pickup_lng'],
                 (float) $data['dropoff_lat'],
                 (float) $data['dropoff_lng'],
+                ServiceType::from($data['service_type'] ?? 'ride'),
+                VehicleType::from($data['vehicle_type'] ?? 'bike'),
             );
 
             return Ride::query()->create([
                 ...$data,
+                'service_type' => $data['service_type'] ?? 'ride',
+                'vehicle_type' => $data['vehicle_type'] ?? 'bike',
                 'passenger_id' => $passengerId,
                 'distance_km' => $fare['distance_km'],
                 'estimated_fare' => $fare['estimated_fare'],

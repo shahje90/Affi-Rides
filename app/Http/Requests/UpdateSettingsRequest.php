@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\Pricing;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateSettingsRequest extends FormRequest
@@ -16,11 +17,19 @@ class UpdateSettingsRequest extends FormRequest
      */
     public function rules(): array
     {
+        $pricingRules = [];
+        foreach (Pricing::combinations() as $combination) {
+            foreach (Pricing::FIELDS as $field) {
+                $key = Pricing::key($combination['service'], $combination['vehicle'], $field);
+                $isRequired = $key === $field ? 'required' : 'sometimes';
+                $pricingRules[$key] = $field === 'commission_percentage'
+                    ? [$isRequired, 'numeric', 'decimal:0,2', 'between:0,100']
+                    : [$isRequired, 'numeric', 'decimal:0,2', 'min:0', 'max:99999999.99'];
+            }
+        }
+
         return [
-            'base_fare' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999.99'],
-            'per_km_rate' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999.99'],
-            'minimum_fare' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999.99'],
-            'commission_percentage' => ['required', 'numeric', 'decimal:0,2', 'between:0,100'],
+            ...$pricingRules,
             'minimum_rider_wallet_limit' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999.99'],
             'search_radius_km' => ['required', 'numeric', 'decimal:0,2', 'between:0.5,50'],
             'road_distance_factor' => ['required', 'numeric', 'decimal:0,2', 'between:1,3'],

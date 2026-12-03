@@ -34,16 +34,21 @@
             @yield('content')
         </main>
 
-        <nav aria-label="Primary navigation" class="safe-area-bottom fixed inset-x-0 bottom-0 z-30 mx-auto grid max-w-lg grid-cols-4 border-t border-stone-200 bg-white/95 px-2 pt-2 shadow-[0_-8px_24px_rgba(0,0,0,0.06)] backdrop-blur">
+        @php($navUser = auth()->user())
+        <nav aria-label="Primary navigation" class="safe-area-bottom fixed inset-x-0 bottom-0 z-30 mx-auto grid max-w-lg {{ $navUser && ($navUser->isRole('passenger') || $navUser->isRole('rider')) ? 'grid-cols-3' : 'grid-cols-4' }} border-t border-stone-200 bg-white/95 px-2 pt-2 shadow-[0_-8px_24px_rgba(0,0,0,0.06)] backdrop-blur">
             <a href="{{ route('home') }}" class="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium text-emerald-800">
                 <span aria-hidden="true" class="text-lg">⌂</span>{{ __('home') }}
             </a>
-            <a href="{{ auth()->check() && auth()->user()->isRole('passenger') ? route('passenger.rides.index') : (auth()->check() ? route('dashboard') : route('login')) }}" class="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium text-stone-500">
+            @if (! $navUser || ! $navUser->isRole('rider'))
+            <a href="{{ $navUser && $navUser->isRole('passenger') ? route('passenger.rides.index') : ($navUser ? route('dashboard') : route('login')) }}" class="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium text-stone-500">
                 <span aria-hidden="true" class="text-lg">↗</span>{{ __('trips') }}
             </a>
-            <a href="{{ auth()->check() && auth()->user()->isRole('rider') ? route('rider.wallet') : (auth()->check() ? route('dashboard') : route('login')) }}" class="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium text-stone-500">
+            @endif
+            @if (! $navUser || ! $navUser->isRole('passenger'))
+            <a href="{{ $navUser && $navUser->isRole('rider') ? route('rider.wallet') : ($navUser ? route('dashboard') : route('login')) }}" class="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium text-stone-500">
                 <span aria-hidden="true" class="text-lg">₨</span>{{ __('wallet') }}
             </a>
+            @endif
             <a href="{{ auth()->check() ? route('dashboard') : route('login') }}" class="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium text-stone-500">
                 <span aria-hidden="true" class="text-lg">●</span>{{ __('account') }}
             </a>

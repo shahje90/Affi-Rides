@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Enums\RideStatus;
+use App\Enums\ServiceType;
+use App\Enums\VehicleType;
 use App\Http\Requests\BookRideRequest;
 use App\Http\Requests\EstimateFareRequest;
 use App\Models\Ride;
@@ -42,6 +44,8 @@ class PassengerController extends Controller
             (float) $request->validated('pickup_lng'),
             (float) $request->validated('dropoff_lat'),
             (float) $request->validated('dropoff_lng'),
+            ServiceType::from($request->validated('service_type')),
+            VehicleType::from($request->validated('vehicle_type')),
         ));
     }
 

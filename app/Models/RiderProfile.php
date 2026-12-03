@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\KycStatus;
+use App\Enums\VehicleType;
 use Database\Factories\RiderProfileFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,11 +15,17 @@ class RiderProfile extends Model
     /** @use HasFactory<RiderProfileFactory> */
     use HasFactory;
 
+    protected $attributes = [
+        'vehicle_type' => 'bike',
+    ];
+
     protected $fillable = [
         'user_id',
         'cnic_number',
         'cnic_front_image',
         'cnic_back_image',
+        'driving_license_number',
+        'vehicle_type',
         'bike_number',
         'bike_model',
         'bike_document_image',
@@ -34,6 +41,7 @@ class RiderProfile extends Model
     protected function casts(): array
     {
         return [
+            'vehicle_type' => VehicleType::class,
             'kyc_status' => KycStatus::class,
             'is_online' => 'boolean',
             'current_lat' => 'decimal:8',

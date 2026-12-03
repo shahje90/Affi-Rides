@@ -37,7 +37,7 @@ class PwaAssetsTest extends TestCase
     {
         $this->withSession(['locale' => 'ur'])->get(route('home'))
             ->assertOk()
-            ->assertSee('افی کیمبل پور رائیڈز')
+            ->assertSee('ایفی کیمبل پور رائیڈز')
             ->assertSee('dir="rtl"', false);
     }
 
